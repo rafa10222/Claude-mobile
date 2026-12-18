@@ -1,0 +1,167 @@
+<template>
+  <style>
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/PlayfairDisplay-900.woff2") format("woff2"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/PlayfairDisplay-700i.woff2") format("woff2"); font-weight: 700; font-style: italic; }
+    @font-face { font-family: "EB Garamond"; src: url("assets/fonts/EBGaramond-500.woff2") format("woff2"); font-weight: 500; font-style: normal; }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0a0605;
+    }
+    #intro-cam {
+      position: absolute;
+      inset: -60px;
+    }
+    #intro-bg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1200px;
+      height: 2040px;
+      object-fit: cover;
+      object-position: 50% 30%;
+    }
+    #intro-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(120% 70% at 50% 45%, rgba(10, 6, 5, 0.35) 0%, rgba(10, 6, 5, 0.86) 70%, #0a0605 100%),
+        linear-gradient(180deg, rgba(10, 6, 5, 0.2) 0%, rgba(20, 6, 8, 0.75) 100%);
+    }
+    #intro-text {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      top: 640px;
+      text-align: center;
+      color: #f6efe2;
+    }
+    .intro-l1 {
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 168px;
+      line-height: 1;
+      color: #e8c57e;
+      text-shadow: 0 6px 40px rgba(0, 0, 0, 0.6);
+    }
+    .intro-l2 {
+      margin-top: 34px;
+      font-family: "EB Garamond", serif;
+      font-weight: 500;
+      font-size: 76px;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.7);
+    }
+    .intro-l2 span {
+      display: inline-block;
+      margin: 0 10px;
+    }
+    .intro-l3 {
+      margin-top: 22px;
+      font-family: "Playfair Display", serif;
+      font-weight: 900;
+      font-size: 104px;
+      line-height: 1.02;
+      background: linear-gradient(180deg, #fbe7b0 0%, #d9b26a 55%, #a8742f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 6px 30px rgba(0, 0, 0, 0.6));
+    }
+    #intro-rule {
+      width: 300px;
+      height: 3px;
+      margin: 46px auto 0;
+      background: linear-gradient(90deg, transparent, #d9b26a, transparent);
+      transform-origin: 50% 50%;
+    }
+    #intro-sweep {
+      position: absolute;
+      left: -900px;
+      top: -400px;
+      width: 700px;
+      height: 2800px;
+      background: linear-gradient(90deg, rgba(255, 226, 160, 0) 0%, rgba(255, 226, 160, 0.55) 50%, rgba(255, 226, 160, 0) 100%);
+      mix-blend-mode: screen;
+    }
+    #intro-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, #fff4d6 0%, #f2cf86 60%, #d39b45 100%);
+      opacity: 0;
+    }
+    .intro-dust {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe7ad 0%, rgba(255, 220, 150, 0.4) 40%, rgba(255, 220, 150, 0) 70%);
+    }
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1080" data-height="1920">
+    <div id="intro-cam">
+      <img id="intro-bg" class="clip" data-start="0" data-duration="3" data-track-index="0" src="assets/img/oferendas.jpg" alt="" />
+    </div>
+    <div id="intro-shade"></div>
+    <div id="intro-dustfield" data-layout-ignore></div>
+    <div id="intro-text" class="clip" data-start="0" data-duration="3" data-track-index="1">
+      <div class="intro-l1" id="intro-l1" data-var-text="hook1">Sua fé</div>
+      <div class="intro-l2" id="intro-l2"><span>merece</span><span>um</span><span>lugar</span></div>
+      <div class="intro-l3" id="intro-l3" data-var-text="hook3">à altura dela.</div>
+      <div id="intro-rule"></div>
+    </div>
+    <div id="intro-sweep" data-layout-ignore></div>
+    <div id="intro-flash" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      // gold dust: deterministic positions (seeded LCG, no Math.random)
+      let s = 1337;
+      const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      const field = document.getElementById("intro-dustfield");
+      const dust = [];
+      for (let i = 0; i < 26; i++) {
+        const d = document.createElement("div");
+        d.className = "intro-dust";
+        const size = 6 + rnd() * 18;
+        d.style.width = d.style.height = size + "px";
+        d.style.left = rnd() * 1080 + "px";
+        d.style.top = 300 + rnd() * 1500 + "px";
+        field.appendChild(d);
+        dust.push({ el: d, dy: -(80 + rnd() * 220), dx: (rnd() - 0.5) * 80, o: 0.35 + rnd() * 0.6 });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      // camera: slow push
+      tl.fromTo("#intro-cam", { scale: 1.12 }, { scale: 1.0, duration: 3, ease: "power2.out" }, 0);
+      // line 1 already landed at frame 0 (hook), settles from slight glow
+      tl.fromTo("#intro-l1", { opacity: 1, filter: "blur(0px)" }, { opacity: 1, duration: 0.01 }, 0);
+      // line 2 per word blur-in
+      tl.fromTo(
+        "#intro-l2 span",
+        { opacity: 0, filter: "blur(8px)" },
+        { opacity: 1, filter: "blur(0px)", duration: 0.16, ease: "power4.out", stagger: 0.09 },
+        0.3,
+      );
+      // line 3 the payoff: whole line blur-in with gentle scale
+      tl.fromTo(
+        "#intro-l3",
+        { opacity: 0, scale: 1.18, filter: "blur(14px)" },
+        { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.55, ease: "expo.out" },
+        0.95,
+      );
+      tl.fromTo("#intro-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.6, ease: "expo.out" }, 1.25);
+      // dust drifts across the whole scene (constant world motion)
+      dust.forEach((d) => {
+        tl.fromTo(d.el, { opacity: 0, x: 0, y: 0 }, { opacity: d.o, x: d.dx * 0.3, y: d.dy * 0.3, duration: 0.6, ease: "none" }, 0);
+        tl.to(d.el, { x: d.dx, y: d.dy, opacity: d.o * 0.6, duration: 2.4, ease: "none" }, 0.6);
+      });
+      // light sweep then flash hand-off
+      tl.fromTo("#intro-sweep", { x: 0, rotation: 18 }, { x: 2600, rotation: 18, duration: 0.9, ease: "power2.inOut" }, 2.0);
+      tl.to("#intro-text > *", { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power3.in" }, 2.66);
+      tl.fromTo("#intro-flash", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power3.in" }, 2.78);
+      window.__timelines["intro"] = tl;
+    })();
+  </script>
+</template>

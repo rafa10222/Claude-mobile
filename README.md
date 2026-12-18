@@ -26,3 +26,30 @@ Conferência: `out/previews/assets-check.png`.
 ## Estrutura
 `src/feijoada/components/`: Background, Bowl, Steam, LightDrift, Logo, Headline, Tape, IfoodTag, SafeZoneOverlay.
 Layout por versão e margens seguras: `src/feijoada/layout.ts`.
+
+
+---
+
+# Vídeo de posicionamento — Axé do Paraíso (Artigos Religiosos)
+
+Reels/Stories 1080x1920 · 30fps · 29,6s (888 frames). Composição Remotion `AxeDoParaisoReels`.
+
+## Como foi montado
+- **HyperFrames** (`hyperframes-axe/`): vinhetas em HTML + GSAP renderizadas em `public/axe/hf/vinhetas.mp4`
+  - 0–3s abertura (hook "Sua fé merece um lugar à altura dela.")
+  - 3–7s tipografia cinética "FÉ. RESPEITO. TRADIÇÃO."
+  - 7–13s card final: logo dourado revelado + "Venha nos visitar" + @__axedoparaiso
+- **Remotion** (`src/axe/`): edição das fotos da loja (Ken Burns, grade quente, títulos animados),
+  transições (zoom-through, whip, light leak, flash dourado), trilha e efeitos sonoros.
+- Logo e lótus extraídos da placa da fachada (correção de perspectiva + recorte do dourado).
+- SFX: pacote do HyperFrames media-use (Pixabay Content License). Trilha: MusicGen (gerada localmente).
+
+## Rodar
+```bash
+npm install
+REMOTION_LOCAL_FONTS=1 npx remotion studio
+REMOTION_LOCAL_FONTS=1 npx remotion render AxeDoParaisoReels out/axe-do-paraiso-reels.mp4 --codec=h264 --crf=18
+# vinhetas HyperFrames (opcional, já renderizadas):
+cd hyperframes-axe && npx hyperframes render --output ../public/axe/hf/vinhetas.mp4 --fps 30 --crf 16
+```
+Trocar a trilha: substitua `public/axe/music/trilha.mp3` (mantenha ~30s) e renderize de novo.

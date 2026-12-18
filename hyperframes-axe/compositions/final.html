@@ -1,0 +1,162 @@
+<template>
+  <style>
+    @font-face { font-family: "EB Garamond"; src: url("assets/fonts/EBGaramond-500i.woff2") format("woff2"); font-weight: 500; font-style: italic; }
+    @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat-600.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0a0605;
+    }
+    #fin-glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(60% 32% at 50% 42%, rgba(120, 70, 28, 0.55) 0%, rgba(58, 15, 22, 0.35) 45%, rgba(10, 6, 5, 0) 75%),
+        radial-gradient(120% 80% at 50% 100%, #1d080b 0%, #0a0605 60%);
+    }
+    #fin-rays {
+      position: absolute;
+      left: 50%;
+      top: 800px;
+      width: 2400px;
+      height: 2400px;
+      margin-left: -1200px;
+      margin-top: -1200px;
+      background: repeating-conic-gradient(from 0deg, rgba(217, 178, 106, 0.06) 0deg 3deg, rgba(217, 178, 106, 0) 3deg 12deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 25%, transparent 55%);
+      mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 25%, transparent 55%);
+    }
+    #fin-logo-wrap {
+      position: absolute;
+      left: 110px;
+      top: 500px;
+      width: 860px;
+      height: 360px;
+    }
+    #fin-logo {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 860px;
+      height: 360px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 40px rgba(0, 0, 0, 0.7));
+    }
+    #fin-shine {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 860px;
+      height: 360px;
+      -webkit-mask-image: url("assets/logo-white.png");
+      mask-image: url("assets/logo-white.png");
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      overflow: hidden;
+    }
+    #fin-shine-band {
+      position: absolute;
+      top: -100px;
+      left: -400px;
+      width: 260px;
+      height: 560px;
+      background: linear-gradient(90deg, rgba(255, 250, 230, 0) 0%, rgba(255, 250, 230, 0.95) 50%, rgba(255, 250, 230, 0) 100%);
+    }
+    #fin-cta {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      top: 920px;
+      text-align: center;
+    }
+    #fin-rule {
+      width: 420px;
+      height: 2px;
+      margin: 0 auto 40px;
+      background: linear-gradient(90deg, transparent, #d9b26a, transparent);
+    }
+    #fin-visit {
+      font-family: "EB Garamond", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 64px;
+      color: #f6efe2;
+      line-height: 1.1;
+    }
+    #fin-handle {
+      display: inline-block;
+      margin-top: 34px;
+      padding: 18px 40px 20px;
+      border: 2px solid #d9b26a;
+      border-radius: 60px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 600;
+      font-size: 40px;
+      letter-spacing: 0.04em;
+      color: #f2d898;
+      background: rgba(217, 178, 106, 0.08);
+    }
+    .fin-dust {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe7ad 0%, rgba(255, 220, 150, 0.4) 40%, rgba(255, 220, 150, 0) 70%);
+    }
+  </style>
+  <div id="root" data-composition-id="final" data-width="1080" data-height="1920">
+    <div id="fin-glow"></div>
+    <div id="fin-rays" data-layout-ignore></div>
+    <div id="fin-dustfield" data-layout-ignore></div>
+    <div id="fin-logo-wrap" class="clip" data-start="0" data-duration="6" data-track-index="0">
+      <img id="fin-logo" src="assets/logo-gold.png" alt="Axé do Paraíso — Artigos Religiosos" />
+      <div id="fin-shine" data-layout-ignore><div id="fin-shine-band"></div></div>
+    </div>
+    <div id="fin-cta" class="clip" data-start="1.2" data-duration="4.8" data-track-index="1">
+      <div id="fin-rule"></div>
+      <div id="fin-visit">Venha nos visitar</div>
+      <div id="fin-handle" data-var-text="handle">@__axedoparaiso</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      let s = 4242;
+      const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+      const field = document.getElementById("fin-dustfield");
+      const dust = [];
+      for (let i = 0; i < 30; i++) {
+        const d = document.createElement("div");
+        d.className = "fin-dust";
+        const size = 5 + rnd() * 16;
+        d.style.width = d.style.height = size + "px";
+        d.style.left = rnd() * 1080 + "px";
+        d.style.top = 360 + rnd() * 1300 + "px";
+        field.appendChild(d);
+        dust.push({ el: d, dy: -(60 + rnd() * 200), dx: (rnd() - 0.5) * 70, o: 0.3 + rnd() * 0.6 });
+      }
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#fin-glow", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0);
+      tl.fromTo("#fin-rays", { rotation: -6, opacity: 0 }, { rotation: 10, opacity: 1, duration: 6, ease: "none" }, 0);
+      dust.forEach((d) => {
+        tl.fromTo(d.el, { opacity: 0, x: 0, y: 0 }, { opacity: d.o, x: d.dx, y: d.dy, duration: 6, ease: "none" }, 0);
+      });
+      // logo reveal: wipe left→right with blur, then a light pass
+      tl.fromTo(
+        "#fin-logo",
+        { clipPath: "inset(0% 100% 0% 0%)", opacity: 1, filter: "blur(10px) drop-shadow(0 10px 40px rgba(0,0,0,0.7))", scale: 1.06 },
+        { clipPath: "inset(0% 0% 0% 0%)", filter: "blur(0px) drop-shadow(0 10px 40px rgba(0,0,0,0.7))", scale: 1, duration: 1.1, ease: "power3.inOut" },
+        0.15,
+      );
+      tl.fromTo("#fin-shine-band", { x: 0 }, { x: 1700, duration: 0.9, ease: "power2.inOut" }, 1.25);
+      // CTA
+      tl.fromTo("#fin-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.7, ease: "expo.out" }, 1.25);
+      tl.fromTo("#fin-visit", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power4.out" }, 1.45);
+      tl.fromTo("#fin-handle", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.6)" }, 1.75);
+      tl.fromTo("#fin-shine-band", { x: 0 }, { x: 1700, duration: 0.9, ease: "power2.inOut", immediateRender: false }, 3.9);
+      window.__timelines["final"] = tl;
+    })();
+  </script>
+</template>
