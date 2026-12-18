@@ -87,12 +87,6 @@
       background: linear-gradient(90deg, rgba(255, 226, 160, 0) 0%, rgba(255, 226, 160, 0.55) 50%, rgba(255, 226, 160, 0) 100%);
       mix-blend-mode: screen;
     }
-    #intro-flash {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 50%, #fff4d6 0%, #f2cf86 60%, #d39b45 100%);
-      opacity: 0;
-    }
     .intro-dust {
       position: absolute;
       border-radius: 50%;
@@ -101,18 +95,17 @@
   </style>
   <div id="root" data-composition-id="intro" data-width="1080" data-height="1920">
     <div id="intro-cam">
-      <img id="intro-bg" class="clip" data-start="0" data-duration="3" data-track-index="0" src="assets/img/oferendas.jpg" alt="" />
+      <img id="intro-bg" class="clip" data-start="0" data-duration="3.2" data-track-index="0" src="assets/img/oferendas.jpg" alt="" />
     </div>
     <div id="intro-shade"></div>
     <div id="intro-dustfield" data-layout-ignore></div>
-    <div id="intro-text" class="clip" data-start="0" data-duration="3" data-track-index="1">
+    <div id="intro-text" class="clip" data-start="0" data-duration="3.2" data-track-index="1">
       <div class="intro-l1" id="intro-l1" data-var-text="hook1">Sua fé</div>
       <div class="intro-l2" id="intro-l2"><span>merece</span><span>um</span><span>lugar</span></div>
       <div class="intro-l3" id="intro-l3" data-var-text="hook3">à altura dela.</div>
       <div id="intro-rule"></div>
     </div>
     <div id="intro-sweep" data-layout-ignore></div>
-    <div id="intro-flash" data-layout-ignore></div>
   </div>
   <script>
     (function () {
@@ -134,7 +127,7 @@
 
       const tl = gsap.timeline({ paused: true });
       // camera: slow push
-      tl.fromTo("#intro-cam", { scale: 1.12 }, { scale: 1.0, duration: 3, ease: "power2.out" }, 0);
+      tl.fromTo("#intro-cam", { scale: 1.12 }, { scale: 1.0, duration: 3.2, ease: "power2.out" }, 0);
       // line 1 already landed at frame 0 (hook), settles from slight glow
       tl.fromTo("#intro-l1", { opacity: 1, filter: "blur(0px)" }, { opacity: 1, duration: 0.01 }, 0);
       // line 2 per word blur-in
@@ -157,10 +150,9 @@
         tl.fromTo(d.el, { opacity: 0, x: 0, y: 0 }, { opacity: d.o, x: d.dx * 0.3, y: d.dy * 0.3, duration: 0.6, ease: "none" }, 0);
         tl.to(d.el, { x: d.dx, y: d.dy, opacity: d.o * 0.6, duration: 2.4, ease: "none" }, 0.6);
       });
-      // light sweep then flash hand-off
+      // light sweep, then the text dissolves softly (the edit cross-dissolves into the next scene)
       tl.fromTo("#intro-sweep", { x: 0, rotation: 18 }, { x: 2600, rotation: 18, duration: 0.9, ease: "power2.inOut" }, 2.0);
-      tl.to("#intro-text > *", { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power3.in" }, 2.66);
-      tl.fromTo("#intro-flash", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power3.in" }, 2.78);
+      tl.to("#intro-text > *", { opacity: 0, filter: "blur(8px)", duration: 0.5, ease: "power2.inOut" }, 2.45);
       window.__timelines["intro"] = tl;
     })();
   </script>

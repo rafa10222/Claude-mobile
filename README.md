@@ -33,15 +33,16 @@ Layout por versão e margens seguras: `src/feijoada/layout.ts`.
 # Vídeo de posicionamento — Axé do Paraíso (Artigos Religiosos)
 
 Reels/Stories 1080x1920 · 30fps · 29,7s (891 frames). Composição Remotion `AxeDoParaisoReels`.
-Cortes sincronizados com a batida da trilha (98,2 BPM).
+Dissolves lentos centrados nas batidas da trilha (98,2 BPM) e poucos efeitos sonoros, só nos momentos-chave.
 
 ## Como foi montado
 - **HyperFrames** (`hyperframes-axe/`): vinhetas em HTML + GSAP renderizadas em `public/axe/hf/vinhetas.mp4`
-  - 0–3s abertura (hook "Sua fé merece um lugar à altura dela.")
-  - 3–7s tipografia cinética "FÉ. AXÉ. PROTEÇÃO." (lema do perfil)
-  - 7–14s card final: logo dourado + "Sua fé, nossa missão." + EM BREVE + @__axedoparaiso
+  - 0–3,2s abertura (hook "Sua fé merece um lugar à altura dela.")
+  - 3,2–8,2s tipografia cinética "FÉ. AXÉ. PROTEÇÃO." (lema do perfil)
+  - 8,2–15,7s card final: logo dourado + "Sua fé, nossa missão." + @__axedoparaiso
 - **Remotion** (`src/axe/`): edição das fotos da loja (Ken Burns, grade quente, títulos animados),
-  transições (zoom-through, whip, light leak, flash dourado), trilha e efeitos sonoros.
+  dissolves suaves de 20 frames, um light leak leve na placa, trilha e 4 efeitos sonoros
+  (brilho na abertura, impacto no "FÉ.", swell e brilho no logo).
 - Logo e lótus extraídos da placa da fachada (correção de perspectiva + recorte do dourado).
 - Imagens de IA (ElevenLabs, gpt-image 2.5): `public/axe/img/ia-*.jpg` (guias/pulseira, ervas/defumação, N. Sra. Aparecida).
 - SFX: pacote do HyperFrames media-use (Pixabay Content License).
