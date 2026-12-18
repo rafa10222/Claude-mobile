@@ -1,0 +1,132 @@
+<template>
+  <style>
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/PlayfairDisplay-900.woff2") format("woff2"); font-weight: 900; font-style: normal; }
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/PlayfairDisplay-700i.woff2") format("woff2"); font-weight: 700; font-style: italic; }
+    @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat-600.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0a0605;
+    }
+    #val-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(70% 45% at 50% 50%, #4a141c 0%, #22090c 55%, #0a0605 100%);
+    }
+    #val-rays {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2600px;
+      height: 2600px;
+      margin-left: -1300px;
+      margin-top: -1300px;
+      background: repeating-conic-gradient(from 0deg, rgba(217, 178, 106, 0.07) 0deg 4deg, rgba(217, 178, 106, 0) 4deg 15deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 30%, transparent 60%);
+      mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 30%, transparent 60%);
+    }
+    #val-lotus {
+      position: absolute;
+      left: 50%;
+      top: 520px;
+      width: 300px;
+      margin-left: -150px;
+      filter: drop-shadow(0 0 30px rgba(247, 210, 130, 0.55));
+    }
+    .val-word {
+      position: absolute;
+      left: 100px;
+      right: 100px;
+      top: 760px;
+      height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: "Playfair Display", serif;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+    .val-word span {
+      display: inline-block;
+      padding: 0.08em 0.04em;
+      background: linear-gradient(180deg, #fff0c4 0%, #e2bd72 50%, #a8742f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    #val-w1 { font-size: 330px; }
+    #val-w2 { font-size: 250px; }
+    #val-w3 { font-size: 128px; }
+    #val-stack {
+      position: absolute;
+      left: 120px;
+      right: 120px;
+      top: 700px;
+      text-align: center;
+      color: #f6efe2;
+    }
+    .val-s {
+      font-family: "Playfair Display", serif;
+      font-weight: 900;
+      font-size: 104px;
+      line-height: 1.12;
+      background: linear-gradient(180deg, #fff0c4 0%, #e2bd72 55%, #a8742f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .val-s.it {
+      font-style: italic;
+      font-weight: 700;
+    }
+    #val-tag {
+      margin-top: 40px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 600;
+      font-size: 34px;
+      letter-spacing: 0.32em;
+      color: #f6efe2;
+      opacity: 0.9;
+    }
+  </style>
+  <div id="root" data-composition-id="valores" data-width="1080" data-height="1920">
+    <div id="val-glow"></div>
+    <div id="val-rays" data-layout-ignore></div>
+    <img id="val-lotus" class="clip" data-start="0" data-duration="5" data-track-index="0" src="assets/lotus.png" alt="" />
+    <div id="val-w1" class="val-word clip" data-start="0.7" data-duration="0.62" data-track-index="1"><span id="val-w1i">FÉ.</span></div>
+    <div id="val-w2" class="val-word clip" data-start="1.3" data-duration="0.63" data-track-index="2"><span id="val-w2i">AXÉ.</span></div>
+    <div id="val-w3" class="val-word clip" data-start="1.9" data-duration="0.66" data-track-index="1"><span id="val-w3i">PROTEÇÃO.</span></div>
+    <div id="val-stack" class="clip" data-start="2.5" data-duration="2.5" data-track-index="2">
+      <div class="val-s" id="val-s1">Fé,</div>
+      <div class="val-s" id="val-s2">axé</div>
+      <div class="val-s it" id="val-s3">e proteção.</div>
+      <div id="val-tag">AXÉ DO PARAÍSO</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const O = 0.7; // content starts after the cross-dissolve into this scene
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#val-rays", { rotation: 0 }, { rotation: 20, duration: 5, ease: "none" }, 0);
+      tl.fromTo("#val-glow", { opacity: 0.6 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0);
+      tl.fromTo("#val-lotus", { opacity: 0, scale: 0.8, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 1.0, ease: "power3.out" }, 0.1);
+      tl.to("#val-lotus", { opacity: 0, scale: 0.9, y: -20, duration: 0.4, ease: "power2.inOut" }, O + 1.45);
+
+      // three words on the beat: each settles in, then dissolves (no hard whip)
+      const word = (inner, t) => {
+        tl.fromTo(inner, { opacity: 0, scale: 1.18, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.32, ease: "power3.out" }, t);
+        tl.to(inner, { opacity: 0, scale: 0.96, filter: "blur(10px)", duration: 0.2, ease: "power2.in" }, t + 0.42);
+      };
+      word("#val-w1i", O + 0.0);
+      word("#val-w2i", O + 0.611);
+      word("#val-w3i", O + 1.222);
+      // the stack: per word light → gold, no translate; it stays until the edit dissolves away
+      tl.fromTo(["#val-s1", "#val-s2", "#val-s3"], { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out", stagger: 0.12 }, O + 1.833);
+      tl.fromTo("#val-tag", { opacity: 0, scale: 1.15 }, { opacity: 0.9, scale: 1, duration: 0.7, ease: "power3.out" }, O + 2.2);
+      window.__timelines["valores"] = tl;
+    })();
+  </script>
+</template>
