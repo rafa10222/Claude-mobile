@@ -58,8 +58,8 @@
       color: transparent;
     }
     #val-w1 { font-size: 330px; }
-    #val-w2 { font-size: 138px; }
-    #val-w3 { font-size: 132px; }
+    #val-w2 { font-size: 250px; }
+    #val-w3 { font-size: 128px; }
     #val-stack {
       position: absolute;
       left: 120px;
@@ -103,13 +103,13 @@
     <div id="val-glow"></div>
     <div id="val-rays" data-layout-ignore></div>
     <img id="val-lotus" class="clip" data-start="0" data-duration="4" data-track-index="0" src="assets/lotus.png" alt="" />
-    <div id="val-w1" class="val-word clip" data-start="0" data-duration="1.0" data-track-index="1"><span id="val-w1i">FÉ.</span></div>
-    <div id="val-w2" class="val-word clip" data-start="0.9" data-duration="1.0" data-track-index="2"><span id="val-w2i">RESPEITO.</span></div>
-    <div id="val-w3" class="val-word clip" data-start="1.8" data-duration="1.0" data-track-index="1"><span id="val-w3i">TRADIÇÃO.</span></div>
-    <div id="val-stack" class="clip" data-start="2.7" data-duration="1.3" data-track-index="2">
+    <div id="val-w1" class="val-word clip" data-start="0" data-duration="0.62" data-track-index="1"><span id="val-w1i">FÉ.</span></div>
+    <div id="val-w2" class="val-word clip" data-start="0.6" data-duration="0.63" data-track-index="2"><span id="val-w2i">AXÉ.</span></div>
+    <div id="val-w3" class="val-word clip" data-start="1.2" data-duration="0.66" data-track-index="1"><span id="val-w3i">PROTEÇÃO.</span></div>
+    <div id="val-stack" class="clip" data-start="1.8" data-duration="2.2" data-track-index="2">
       <div class="val-s" id="val-s1">Fé,</div>
-      <div class="val-s" id="val-s2">respeito</div>
-      <div class="val-s it" id="val-s3">e tradição.</div>
+      <div class="val-s" id="val-s2">axé</div>
+      <div class="val-s it" id="val-s3">e proteção.</div>
       <div id="val-tag">AXÉ DO PARAÍSO</div>
     </div>
     <div id="val-flash" data-layout-ignore></div>
@@ -120,20 +120,20 @@
       tl.fromTo("#val-rays", { rotation: 0 }, { rotation: 16, duration: 4, ease: "none" }, 0);
       tl.fromTo("#val-glow", { opacity: 0.6 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0);
       tl.fromTo("#val-lotus", { opacity: 0, scale: 0.6, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "expo.out" }, 0);
-      tl.to("#val-lotus", { opacity: 0, scale: 0.85, y: -30, duration: 0.25, ease: "power3.in" }, 2.45);
+      tl.to("#val-lotus", { opacity: 0, scale: 0.85, y: -30, duration: 0.2, ease: "power3.in" }, 1.62);
 
       // three slams; each word lands big and still, then whips out upward
       const slam = (inner, t) => {
-        tl.fromTo(inner, { opacity: 0, scale: 1.45, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.32, ease: "expo.out" }, t);
-        tl.fromTo("#val-flash", { opacity: 0.38 }, { opacity: 0, duration: 0.35, ease: "power2.out" }, t + 0.02);
-        tl.to(inner, { opacity: 0, y: -160, filter: "blur(14px)", duration: 0.16, ease: "power3.in" }, t + 0.82);
+        tl.fromTo(inner, { opacity: 0, scale: 1.45, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.24, ease: "expo.out" }, t);
+        tl.fromTo("#val-flash", { opacity: 0.2 }, { opacity: 0, duration: 0.22, ease: "power2.out" }, t + 0.02);
+        tl.to(inner, { opacity: 0, y: -160, filter: "blur(14px)", duration: 0.1, ease: "power3.in" }, t + 0.5);
       };
-      slam("#val-w1i", 0.05);
-      slam("#val-w2i", 0.95);
-      slam("#val-w3i", 1.85);
+      slam("#val-w1i", 0.0);
+      slam("#val-w2i", 0.611);
+      slam("#val-w3i", 1.222);
       // the stack: per word light → gold, no translate
-      tl.fromTo(["#val-s1", "#val-s2", "#val-s3"], { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out", stagger: 0.09 }, 2.72);
-      tl.fromTo("#val-tag", { opacity: 0, scale: 1.25 }, { opacity: 0.9, scale: 1, duration: 0.5, ease: "expo.out" }, 2.8);
+      tl.fromTo(["#val-s1", "#val-s2", "#val-s3"], { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.18, ease: "power4.out", stagger: 0.09 }, 1.833);
+      tl.fromTo("#val-tag", { opacity: 0, scale: 1.25 }, { opacity: 0.9, scale: 1, duration: 0.5, ease: "expo.out" }, 2.05);
       tl.to("#val-stack > *", { opacity: 0, filter: "blur(10px)", duration: 0.18, ease: "power3.in", stagger: 0.03 }, 3.8);
       window.__timelines["valores"] = tl;
     })();

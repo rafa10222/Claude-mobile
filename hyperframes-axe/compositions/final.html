@@ -88,9 +88,17 @@
       color: #f6efe2;
       line-height: 1.1;
     }
+    #fin-soon {
+      margin-top: 30px;
+      font-family: "Montserrat", sans-serif;
+      font-weight: 600;
+      font-size: 30px;
+      letter-spacing: 0.42em;
+      color: #d9b26a;
+    }
     #fin-handle {
       display: inline-block;
-      margin-top: 34px;
+      margin-top: 22px;
       padding: 18px 40px 20px;
       border: 2px solid #d9b26a;
       border-radius: 60px;
@@ -111,13 +119,14 @@
     <div id="fin-glow"></div>
     <div id="fin-rays" data-layout-ignore></div>
     <div id="fin-dustfield" data-layout-ignore></div>
-    <div id="fin-logo-wrap" class="clip" data-start="0" data-duration="6" data-track-index="0">
+    <div id="fin-logo-wrap" class="clip" data-start="0" data-duration="7" data-track-index="0">
       <img id="fin-logo" src="assets/logo-gold.png" alt="Axé do Paraíso — Artigos Religiosos" />
       <div id="fin-shine" data-layout-ignore><div id="fin-shine-band"></div></div>
     </div>
-    <div id="fin-cta" class="clip" data-start="1.2" data-duration="4.8" data-track-index="1">
+    <div id="fin-cta" class="clip" data-start="1.2" data-duration="5.8" data-track-index="1">
       <div id="fin-rule"></div>
-      <div id="fin-visit">Venha nos visitar</div>
+      <div id="fin-visit">Sua fé, nossa missão.</div>
+      <div id="fin-soon">EM BREVE</div>
       <div id="fin-handle" data-var-text="handle">@__axedoparaiso</div>
     </div>
   </div>
@@ -139,9 +148,9 @@
       }
       const tl = gsap.timeline({ paused: true });
       tl.fromTo("#fin-glow", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, 0);
-      tl.fromTo("#fin-rays", { rotation: -6, opacity: 0 }, { rotation: 10, opacity: 1, duration: 6, ease: "none" }, 0);
+      tl.fromTo("#fin-rays", { rotation: -6, opacity: 0 }, { rotation: 12, opacity: 1, duration: 7, ease: "none" }, 0);
       dust.forEach((d) => {
-        tl.fromTo(d.el, { opacity: 0, x: 0, y: 0 }, { opacity: d.o, x: d.dx, y: d.dy, duration: 6, ease: "none" }, 0);
+        tl.fromTo(d.el, { opacity: 0, x: 0, y: 0 }, { opacity: d.o, x: d.dx, y: d.dy, duration: 7, ease: "none" }, 0);
       });
       // logo reveal: wipe left→right with blur, then a light pass
       tl.fromTo(
@@ -154,8 +163,9 @@
       // CTA
       tl.fromTo("#fin-rule", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.7, ease: "expo.out" }, 1.25);
       tl.fromTo("#fin-visit", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.25, ease: "power4.out" }, 1.45);
-      tl.fromTo("#fin-handle", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.6)" }, 1.75);
-      tl.fromTo("#fin-shine-band", { x: 0 }, { x: 1700, duration: 0.9, ease: "power2.inOut", immediateRender: false }, 3.9);
+      tl.fromTo("#fin-soon", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power4.out" }, 1.85);
+      tl.fromTo("#fin-handle", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.6)" }, 2.05);
+      tl.fromTo("#fin-shine-band", { x: 0 }, { x: 1700, duration: 0.9, ease: "power2.inOut", immediateRender: false }, 4.4);
       window.__timelines["final"] = tl;
     })();
   </script>

@@ -28,34 +28,37 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const OUT = Easing.bezier(0.16, 1, 0.3, 1); // expo-out: chegada com cauda longa
 
 /* ----------------------------------------------------------------------------
- * Linha do tempo (frames @30fps). Sequências e transições alternadas.
- * As vinhetas vêm do render HyperFrames (public/axe/hf/vinhetas.mp4):
- *   0–3s abertura · 3–7s valores · 7–13s card final.
+ * Linha do tempo (frames @30fps), cortes na batida da trilha (98,2 BPM, 0,611s).
+ * Batidas usadas (s → frame): b4 3.135→94 · b8 5.595→168 · b11 7.425→223 · b14 9.265→278
+ * b18 11.705→351 · b22 14.155→425 · b23 →443 · b24 →461 · b25 15.985→480 · b31 19.655→590 · b36 22.705→681
+ * Vinhetas HyperFrames (public/axe/hf/vinhetas.mp4): 0–3s abertura · 3–7s valores · 7–14s card final.
  * -------------------------------------------------------------------------- */
+const T = { zoom1: 10, whip: 8, fade1: 8, zoom2: 10, flash1: 8, fade2: 10, flash2: 12 };
 const D = {
-  intro: 90,
-  fachada: 105,
-  barro: 93,
-  prateleiras: 90,
-  interior: 84,
-  montagem: 66,
-  valores: 120,
-  placa: 120,
-  final: 180,
+  intro: 94,
+  fachada: 168 - 94 + T.zoom1,
+  guias: 223 - 168 + T.whip,
+  barro: 278 - 223 + T.fade1,
+  ervas: 351 - 278, // light leak por cima do corte (não encurta)
+  aparecida: 425 - 351 + T.zoom2,
+  montagem: 480 - 425 + T.flash1,
+  valores: 590 - 480 + T.fade2,
+  placa: 681 - 590 + T.flash2,
+  final: 210,
 };
-const T = { zoom1: 12, whip: 10, blur: 8, flash1: 8, fade: 10, flash2: 12 };
 
 // início absoluto de cada cena (para posicionar trilha e efeitos sonoros)
 const S = (() => {
   const s: Record<keyof typeof D, number> = {} as never;
   let t = 0;
-  s.intro = t; t += D.intro; // corte seco: a vinheta já termina num flash dourado
+  s.intro = t; t += D.intro; // corte seco: a vinheta termina num flash dourado
   s.fachada = t; t += D.fachada - T.zoom1;
-  s.barro = t; t += D.barro - T.whip;
-  s.prateleiras = t; t += D.prateleiras; // light leak por cima do corte (não encurta)
-  s.interior = t; t += D.interior - T.blur;
+  s.guias = t; t += D.guias - T.whip;
+  s.barro = t; t += D.barro - T.fade1;
+  s.ervas = t; t += D.ervas;
+  s.aparecida = t; t += D.aparecida - T.zoom2;
   s.montagem = t; t += D.montagem - T.flash1;
-  s.valores = t; t += D.valores - T.fade;
+  s.valores = t; t += D.valores - T.fade2;
   s.placa = t; t += D.placa - T.flash2;
   s.final = t; t += D.final;
   return { ...s, total: t };
@@ -72,7 +75,10 @@ const Photo: React.FC<{
   origin?: string;
   /** escurece a base para o texto respirar */
   shade?: number;
-}> = ({ src, from, to, origin = "50% 50%", shade = 0.9 }) => {
+  /** fotos da loja são 3:4; imagens de IA já vêm em 9:16 */
+  vertical?: boolean;
+}> = ({ src, from, to, origin = "50% 50%", shade = 0.9, vertical = false }) => {
+  const w = vertical ? AXE_W : 1440;
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
   const k = interpolate(frame, [0, durationInFrames], [0, 1], { ...clamp, easing: Easing.bezier(0.33, 0, 0.2, 1) });
@@ -82,9 +88,9 @@ const Photo: React.FC<{
         src={staticFile(`axe/img/${src}`)}
         style={{
           position: "absolute",
-          left: (AXE_W - 1440) / 2,
+          left: (AXE_W - w) / 2,
           top: 0,
-          width: 1440,
+          width: w,
           height: 1920,
           objectFit: "cover",
           transformOrigin: origin,
@@ -218,7 +224,9 @@ const Title: React.FC<{
           filter: "drop-shadow(0 6px 28px rgba(0,0,0,0.65))",
         }}
       >
-        <div style={{ fontFamily: PLAYFAIR, fontWeight: 900, fontSize: 104, lineHeight: 1.06 }}>{renderLine1()}</div>
+        <div style={{ fontFamily: PLAYFAIR, fontWeight: 900, fontSize: line1.length > 14 ? 90 : 104, lineHeight: 1.06 }}>
+          {renderLine1()}
+        </div>
         <div
           style={{
             width: 260,
@@ -280,15 +288,16 @@ const Montage: React.FC = () => {
     { src: "prateleiras.jpg", origin: "30% 18%", s0: 1.5, s1: 1.62 },
     { src: "interior2.jpg", origin: "60% 38%", s0: 1.3, s1: 1.42 },
   ];
-  const len = D.montagem / shots.length;
+  // cortes nas batidas b23 (443) e b24 (461)
+  const cuts = [0, 443 - 425, 461 - 425, D.montagem];
   return (
     <AbsoluteFill>
       {shots.map((sh, i) => (
-        <Sequence key={sh.src} name={`Montagem ${i + 1}`} from={Math.round(i * len)} durationInFrames={Math.round(len)}>
+        <Sequence key={sh.src} name={`Montagem ${i + 1}`} from={cuts[i]} durationInFrames={cuts[i + 1] - cuts[i]}>
           <Photo src={sh.src} origin={sh.origin} from={{ scale: sh.s0, x: 0, y: 0 }} to={{ scale: sh.s1, x: 0, y: 0 }} />
         </Sequence>
       ))}
-      <Title line1="Tudo em" line2="um só lugar." entrance="blur" delay={2} />
+      <Title line1="Velas, essências" line2="e muito mais." entrance="blur" delay={2} />
     </AbsoluteFill>
   );
 };
@@ -335,25 +344,27 @@ const Soundtrack: React.FC = () => {
         />
       </Sequence>
       {/* abertura: brilho quando "à altura dela." pousa */}
-      <Sfx at={sec(0.95)} name="sparkle" volume={0.32} />
+      <Sfx at={sec(0.95)} name="sparkle" volume={0.3} />
       {/* whoosh cinematográfico com pico (2.50s) no flash de saída da abertura */}
-      <Sfx at={S.fachada - sec(2.503)} name="whoosh-cinematic" volume={0.55} />
-      <Sfx at={whooshAt(S.barro + T.zoom1 / 2)} name="whoosh" volume={0.6} />
-      <Sfx at={whooshAt(S.prateleiras + T.whip / 2)} name="whoosh-short" volume={0.6} rate={1.18} />
-      <Sfx at={S.interior - 10} name="sparkle" volume={0.18} rate={0.85} />
-      <Sfx at={whooshAt(S.montagem + T.blur / 2)} name="whoosh" volume={0.45} rate={0.9} />
-      <Sfx at={whooshAt(S.montagem + Math.round(D.montagem / 3))} name="whoosh-short" volume={0.35} rate={1.3} />
-      <Sfx at={whooshAt(S.montagem + Math.round((2 * D.montagem) / 3))} name="whoosh" volume={0.35} rate={1.1} />
+      <Sfx at={sec(2.95) - sec(2.503)} name="whoosh-cinematic" volume={0.5} />
+      <Sfx at={whooshAt(S.guias + T.zoom1 / 2)} name="whoosh" volume={0.55} />
+      <Sfx at={whooshAt(S.barro + T.whip / 2)} name="whoosh-short" volume={0.55} rate={1.18} />
+      <Sfx at={whooshAt(S.ervas + T.fade1 / 2)} name="whoosh" volume={0.35} rate={0.85} />
+      <Sfx at={S.aparecida - 10} name="sparkle" volume={0.22} rate={0.9} />
+      <Sfx at={whooshAt(S.montagem + T.zoom2 / 2)} name="whoosh" volume={0.5} rate={1.05} />
+      <Sfx at={whooshAt(443)} name="whoosh-short" volume={0.3} rate={1.3} />
+      <Sfx at={whooshAt(461)} name="whoosh" volume={0.3} rate={1.15} />
       {/* riser cresce até o primeiro golpe (FÉ.) */}
-      <Sfx at={valHit(0.05) - sec(3.5)} name="riser" volume={0.42} trimBefore={sec(6.5)} />
-      <Sfx at={impactAt(valHit(0.06))} name="impact-bass-1" volume={0.85} />
-      <Sfx at={impactAt(valHit(0.96))} name="impact-bass-1" volume={0.6} rate={1.12} />
-      <Sfx at={impactAt(valHit(1.86))} name="impact-bass-1" volume={0.8} rate={0.9} />
-      <Sfx at={whooshAt(S.placa + T.fade / 2)} name="whoosh-short" volume={0.45} rate={0.95} />
+      <Sfx at={valHit(0) - sec(3.5)} name="riser" volume={0.38} trimBefore={sec(6.5)} />
+      {/* FÉ. · AXÉ. · PROTEÇÃO. — um golpe por batida */}
+      <Sfx at={impactAt(valHit(0))} name="impact-bass-1" volume={0.8} />
+      <Sfx at={impactAt(valHit(0.611))} name="impact-bass-1" volume={0.55} rate={1.12} />
+      <Sfx at={impactAt(valHit(1.222))} name="impact-bass-1" volume={0.8} rate={0.9} />
+      <Sfx at={whooshAt(S.placa + T.fade2 / 2)} name="whoosh-short" volume={0.4} rate={0.95} />
       {/* card final: impacto com swell (pico em 1.986s) no logo completo; brilho no reflexo */}
-      <Sfx at={S.final + sec(1.25) - sec(1.986)} name="impact-bass-2" volume={0.55} />
-      <Sfx at={S.final + sec(1.3)} name="sparkle" volume={0.38} />
-      <Sfx at={S.final + sec(3.95)} name="sparkle" volume={0.2} rate={1.1} />
+      <Sfx at={S.final + sec(1.25) - sec(1.986)} name="impact-bass-2" volume={0.5} />
+      <Sfx at={S.final + sec(1.3)} name="sparkle" volume={0.35} />
+      <Sfx at={S.final + sec(4.45)} name="sparkle" volume={0.2} rate={1.1} />
     </>
   );
 };
@@ -364,35 +375,47 @@ export const AxeVideo: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: "#0a0605" }}>
       <TransitionSeries>
         <TransitionSeries.Sequence name="Abertura (HyperFrames)" durationInFrames={D.intro}>
-          <HF fromSec={0} />
+          <Sequence name="Vinheta" durationInFrames={90} layout="none">
+            <HF fromSec={0} />
+          </Sequence>
+          {/* a vinheta termina estourando em luz: segura o flash até a batida b4 */}
+          <Sequence name="Segura o flash" from={88} layout="none">
+            <FlashIn frames={999} />
+          </Sequence>
         </TransitionSeries.Sequence>
 
         <TransitionSeries.Sequence name="Fachada" durationInFrames={D.fachada}>
           <Photo src="fachada.jpg" origin="50% 18%" from={{ scale: 1.02, x: 0, y: 0 }} to={{ scale: 1.16, x: 0, y: 20 }} shade={0.92} />
-          <Title line1="Portas abertas" line2="para o seu axé." entrance="letters" delay={8} />
+          <Title line1="Em breve" line2="um novo endereço para a sua fé." entrance="letters" delay={8} />
           <FlashIn frames={14} />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={zoomThrough()} timing={linearTiming({ durationInFrames: T.zoom1, easing: Easing.bezier(0.7, 0, 0.84, 0) })} />
 
-        <TransitionSeries.Sequence name="Barro" durationInFrames={D.barro}>
-          <Photo src="barro.jpg" origin="60% 52%" from={{ scale: 1.32, x: 30, y: 0 }} to={{ scale: 1.18, x: -20, y: 0 }} />
-          <Title line1="Louças de barro" line2="alguidares, quartinhas e mais" entrance="words" delay={10} />
+        <TransitionSeries.Sequence name="Guias e pulseiras (IA)" durationInFrames={D.guias}>
+          <Photo vertical src="ia-guias.jpg" origin="45% 35%" from={{ scale: 1.18, x: 0, y: 0 }} to={{ scale: 1.06, x: 0, y: 0 }} />
+          <Title line1="Guias e pulseiras" line2="de proteção" entrance="words" delay={6} />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={whipUp()} timing={linearTiming({ durationInFrames: T.whip, easing: Easing.bezier(0.65, 0, 0.35, 1) })} />
 
-        <TransitionSeries.Sequence name="Prateleiras" durationInFrames={D.prateleiras}>
-          <Photo src="prateleiras.jpg" origin="40% 35%" from={{ scale: 1.28, x: 110, y: 0 }} to={{ scale: 1.28, x: -80, y: -10 }} />
-          <Title line1="Velas, ervas" line2="e essências para cada ritual" entrance="rise" delay={8} />
+        <TransitionSeries.Sequence name="Barro" durationInFrames={D.barro}>
+          <Photo src="barro.jpg" origin="60% 52%" from={{ scale: 1.32, x: 30, y: 0 }} to={{ scale: 1.18, x: -20, y: 0 }} />
+          <Title line1="Louças de barro" line2="alguidares e quartinhas" entrance="rise" delay={6} />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T.fade1 })} />
+
+        <TransitionSeries.Sequence name="Ervas e defumação (IA)" durationInFrames={D.ervas}>
+          <Photo vertical src="ia-ervas.jpg" origin="50% 30%" from={{ scale: 1.05, x: 0, y: 30 }} to={{ scale: 1.2, x: 0, y: -10 }} />
+          <Title line1="Ervas e defumação" line2="para limpar e abençoar" entrance="blur" delay={6} />
         </TransitionSeries.Sequence>
         <TransitionSeries.Overlay durationInFrames={30}>
           <LightLeak seed={5} />
         </TransitionSeries.Overlay>
 
-        <TransitionSeries.Sequence name="Interior" durationInFrames={D.interior}>
-          <Photo src="interior1.jpg" origin="50% 32%" from={{ scale: 1.45, x: 0, y: 0 }} to={{ scale: 1.3, x: 0, y: 0 }} />
-          <Title line1="Cuidado em" line2="cada detalhe." entrance="words" delay={12} />
+        <TransitionSeries.Sequence name="Imagens sagradas (IA)" durationInFrames={D.aparecida}>
+          <Photo vertical src="ia-aparecida.jpg" origin="62% 28%" from={{ scale: 1.22, x: -40, y: 0 }} to={{ scale: 1.08, x: -20, y: 0 }} />
+          <Title line1="Imagens sagradas" line2="para o seu altar" entrance="words" delay={8} />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T.blur })} />
+        <TransitionSeries.Transition presentation={zoomThrough()} timing={linearTiming({ durationInFrames: T.zoom2, easing: Easing.bezier(0.7, 0, 0.84, 0) })} />
 
         <TransitionSeries.Sequence name="Montagem" durationInFrames={D.montagem}>
           <Montage />
@@ -402,11 +425,11 @@ export const AxeVideo: React.FC = () => {
         <TransitionSeries.Sequence name="Valores (HyperFrames)" durationInFrames={D.valores}>
           <HF fromSec={3} />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T.fade })} />
+        <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T.fade2 })} />
 
         <TransitionSeries.Sequence name="Placa" durationInFrames={D.placa}>
-          <Photo src="placa.jpg" origin="52% 22%" from={{ scale: 1.08, x: 0, y: 40 }} to={{ scale: 1.22, x: 0, y: 10 }} shade={0.95} />
-          <Title line1="Venha sentir" line2="essa energia." entrance="blur" delay={10} top={1030} />
+          <Photo src="placa.jpg" origin="52% 22%" from={{ scale: 1.08, x: 0, y: 40 }} to={{ scale: 1.2, x: 0, y: 10 }} shade={0.95} />
+          <Title line1="Venha sentir" line2="essa energia de perto." entrance="blur" delay={10} top={1030} />
           <Sequence name="Light leak" durationInFrames={28} layout="none">
             <LightLeak seed={11} />
           </Sequence>
