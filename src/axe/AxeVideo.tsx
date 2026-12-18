@@ -339,7 +339,7 @@ const Soundtrack: React.FC = () => {
         <Audio
           src={staticFile("axe/music/trilha.mp3")}
           volume={(f) =>
-            interpolate(f, [0, 8, S.total - 45, S.total - 2], [0, 0.9, 0.9, 0], clamp)
+            interpolate(f, [0, 8, S.total - 45, S.total - 2], [0, 0.72, 0.72, 0], clamp)
           }
         />
       </Sequence>
@@ -355,14 +355,14 @@ const Soundtrack: React.FC = () => {
       <Sfx at={whooshAt(443)} name="whoosh-short" volume={0.3} rate={1.3} />
       <Sfx at={whooshAt(461)} name="whoosh" volume={0.3} rate={1.15} />
       {/* riser cresce até o primeiro golpe (FÉ.) */}
-      <Sfx at={valHit(0) - sec(3.5)} name="riser" volume={0.38} trimBefore={sec(6.5)} />
+      <Sfx at={valHit(0) - sec(3.5)} name="riser" volume={0.26} trimBefore={sec(6.5)} />
       {/* FÉ. · AXÉ. · PROTEÇÃO. — um golpe por batida */}
-      <Sfx at={impactAt(valHit(0))} name="impact-bass-1" volume={0.8} />
-      <Sfx at={impactAt(valHit(0.611))} name="impact-bass-1" volume={0.55} rate={1.12} />
-      <Sfx at={impactAt(valHit(1.222))} name="impact-bass-1" volume={0.8} rate={0.9} />
+      <Sfx at={impactAt(valHit(0))} name="impact-bass-1" volume={0.42} />
+      <Sfx at={impactAt(valHit(0.611))} name="impact-bass-1" volume={0.3} rate={1.12} />
+      <Sfx at={impactAt(valHit(1.222))} name="impact-bass-1" volume={0.42} rate={0.9} />
       <Sfx at={whooshAt(S.placa + T.fade2 / 2)} name="whoosh-short" volume={0.4} rate={0.95} />
       {/* card final: impacto com swell (pico em 1.986s) no logo completo; brilho no reflexo */}
-      <Sfx at={S.final + sec(1.25) - sec(1.986)} name="impact-bass-2" volume={0.5} />
+      <Sfx at={S.final + sec(1.25) - sec(1.986)} name="impact-bass-2" volume={0.3} />
       <Sfx at={S.final + sec(1.3)} name="sparkle" volume={0.35} />
       <Sfx at={S.final + sec(4.45)} name="sparkle" volume={0.2} rate={1.1} />
     </>
